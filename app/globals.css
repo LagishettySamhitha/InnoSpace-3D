@@ -1,49 +1,335 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ---- DERIVED PER PROJECT. Everything else on this page is fixed. ---- */
+  --ground: #0C0D0F;
+  --ink: #F4F2ED;
+  --accent: #D4A359;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-ui: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  /* -------------------------------------------------------------------- */
+
+  /* ink steps */
+  --ink-70: color-mix(in srgb, var(--ink) 70%, transparent);
+  --ink-40: color-mix(in srgb, var(--ink) 40%, transparent);
+  --ink-15: color-mix(in srgb, var(--ink) 15%, transparent);
+  --hairline: 1px solid var(--ink-15);
+
+  /* Fibonacci spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 20px;
+  --s-5: 32px;
+  --s-6: 52px;
+  --s-7: 84px;
+  --s-8: 136px;
+  --s-9: 220px;
+
+  /* Type scale */
+  --t-display: clamp(3.2rem, 9.5vw, 10.5rem);
+  --t-statement: clamp(1.9rem, 4vw, 3.4rem);
+  --t-body: clamp(1rem, 1.05vw, 1.15rem);
+  --t-label: 11px;
+
+  /* Tracking discipline */
+  --tr-display: -0.03em;
+  --tr-statement: -0.02em;
+  --tr-body: 0;
+  --tr-label: 0.22em;
+
+  /* Leading */
+  --lh-display: 0.94;
+  --lh-statement: 1.06;
+  --lh-body: 1.6;
+
+  /* Motion bands */
+  --d-react: 220ms;
+  --d-reveal: 900ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-film: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Surfaces */
+  --r: 2px;
+  --r-plate: 6px;
+  --shadow-ambient: 0 24px 60px -30px rgb(0 0 0 / 0.55);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  overflow-x: clip;
+  position: relative;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
+}
+
+/* Base Utility Classes conforming to GWD House System */
+.label-micro {
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--ink-40);
+  line-height: 1;
+}
+
+.heading-display {
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
+  font-weight: 400;
+}
+
+.heading-statement {
+  font-family: var(--font-display);
+  font-size: var(--t-statement);
+  line-height: var(--lh-statement);
+  letter-spacing: var(--tr-statement);
+  font-weight: 400;
+}
+
+.body-prose {
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink-70);
+}
+
+/* Film Stage Base */
+.stage-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.stage-video,
+.stage-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateZ(0);
+  transition: filter var(--d-reveal) var(--ease-out-soft), opacity var(--d-react) ease;
+}
+
+.stage-still {
+  display: none;
+}
+
+[data-mode="stills"] .stage-video {
+  display: none;
+}
+
+[data-mode="stills"] .stage-still {
+  display: block;
+}
+
+/* Subtle Film Grain */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: radial-gradient(var(--ink) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Scrim to guarantee legibility behind copy */
+.beat-scrim {
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle at center, rgba(12, 13, 15, 0.75) 0%, rgba(12, 13, 15, 0) 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Segment and Section Framing */
+.act-segment {
+  position: relative;
+  width: 100%;
+  z-index: 10;
+}
+
+.beat-wrapper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 var(--s-6);
+}
+
+.beat-wrapper.align-left {
+  justify-content: flex-start;
+  padding-left: clamp(var(--s-5), 8vw, var(--s-8));
+}
+
+.beat-wrapper.align-right {
+  justify-content: flex-end;
+  padding-right: clamp(var(--s-5), 8vw, var(--s-8));
+}
+
+.beat-wrapper.align-statement {
+  justify-content: center;
+  padding: 0 var(--s-5);
+}
+
+.beat-card {
+  max-width: 480px;
+  pointer-events: auto;
+  position: relative;
+  padding: var(--s-4);
+  background: rgba(12, 13, 15, 0.4);
+  border: var(--hairline);
+  border-radius: var(--r);
+}
+
+.beat-wrapper.align-statement .beat-card {
+  max-width: 720px;
+}
+
+/* Chapter Rail */
+.chapter-rail {
+  position: fixed;
+  right: var(--s-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  align-items: flex-end;
+}
+
+.rail-dot-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-1) 0;
+  color: var(--ink-40);
+  transition: color var(--d-react) var(--ease-out-soft);
+}
+
+.rail-dot-btn:hover,
+.rail-dot-btn.active {
+  color: var(--ink);
+}
+
+.rail-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-40);
+  transition: background var(--d-react) var(--ease-out-soft), transform var(--d-react) var(--ease-out-soft);
+}
+
+.rail-dot-btn:hover .rail-dot,
+.rail-dot-btn.active .rail-dot {
+  background: var(--accent);
+  transform: scale(1.4);
+}
+
+.rail-label {
+  font-family: var(--font-ui);
+  font-size: var(--t-label);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity var(--d-react) var(--ease-out-soft), transform var(--d-react) var(--ease-out-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.rail-dot-btn:hover .rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Film HUD */
+.hud-bar {
+  position: fixed;
+  left: var(--s-5);
+  right: var(--s-5);
+  top: var(--s-4);
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.hud-interactive {
+  pointer-events: auto;
+}
+
+.hud-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.hud-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: var(--tr-statement);
+  color: var(--ink);
+}
+
+.hud-progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 60;
+  width: 0%;
+}
+
+/* Mandatory Credit */
+.credit {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-40);
+}
+
+.credit-mark {
+  color: var(--ink-70);
+  font-weight: 500;
 }

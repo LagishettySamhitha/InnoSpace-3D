@@ -1,69 +1,124 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState, useCallback } from 'react';
+import { ScrollProvider } from '../lib/scroll';
+import { ACTS, BEATS, LIGHTING_MODES } from '../lib/content';
+import Preloader from '../components/Preloader';
+import VideoStage from '../components/VideoStage';
+import Hud from '../components/Hud';
+import ChapterRail from '../components/ChapterRail';
+import Beat from '../components/Beat';
+import HorizontalInterlude from '../components/HorizontalInterlude';
+import HotspotPlate from '../components/HotspotPlate';
+import SpecGrid from '../components/SpecGrid';
 
 export default function Home() {
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [activeLighting, setActiveLighting] = useState(LIGHTING_MODES[1]); // Default golden hour
+  const [stageFocus, setStageFocus] = useState(1);
+
+  const handleProgress = useCallback((pct) => {
+    setLoadProgress(pct);
+  }, []);
+
+  const handleLoaded = useCallback(() => {
+    setIsLoaded(true);
+  }, []);
+
+  const handleBegin = useCallback(() => {
+    // Dismiss preloader and prime audio/video
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <ScrollProvider>
+      <main style={{ minHeight: '100vh', position: 'relative' }}>
+        {/* Preloader */}
+        <Preloader
+          progress={loadProgress}
+          loaded={isLoaded}
+          onBegin={handleBegin}
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+        {/* HUD and Chapter Navigation */}
+        <Hud
+          activeLighting={activeLighting}
+          onLightingChange={setActiveLighting}
+        />
+        <ChapterRail />
+
+        {/* Unified Video Stage */}
+        <VideoStage
+          onProgress={handleProgress}
+          onLoaded={handleLoaded}
+          lightingFilter={activeLighting.filter}
+          stageFocus={stageFocus}
+        />
+
+        {/* Film Grain Texture */}
+        <div className="film-grain" />
+
+        {/* Act I: Arrival & Reception Gallery */}
+        <section id="act-1" className="act-segment" style={{ height: `${ACTS[0].vh}vh` }}>
+          {BEATS.filter((b) => b.act === 'act-1').map((beat, idx, arr) => (
+            <Beat
+              key={beat.id}
+              beat={beat}
+              act={ACTS[0]}
+              prevBeat={arr[idx - 1]}
+              nextBeat={arr[idx + 1]}
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          ))}
+        </section>
+
+        {/* Act II: The Luminaire Staircase */}
+        <section id="act-2" className="act-segment" style={{ height: `${ACTS[1].vh}vh` }}>
+          {BEATS.filter((b) => b.act === 'act-2').map((beat, idx, arr) => (
+            <Beat
+              key={beat.id}
+              beat={beat}
+              act={ACTS[1]}
+              prevBeat={arr[idx - 1]}
+              nextBeat={arr[idx + 1]}
+            />
+          ))}
+        </section>
+
+        {/* Horizontal Interlude: Materiality & Spatial Catalog */}
+        <HorizontalInterlude onFocusChange={setStageFocus} />
+
+        {/* Act III: The Executive Foyer */}
+        <section id="act-3" className="act-segment" style={{ height: `${ACTS[2].vh}vh` }}>
+          {BEATS.filter((b) => b.act === 'act-3').map((beat, idx, arr) => (
+            <Beat
+              key={beat.id}
+              beat={beat}
+              act={ACTS[2]}
+              prevBeat={arr[idx - 1]}
+              nextBeat={arr[idx + 1]}
+            />
+          ))}
+        </section>
+
+        {/* Act IV: The Atrium & Courtyard */}
+        <section id="act-4" className="act-segment" style={{ height: `${ACTS[3].vh}vh` }}>
+          {BEATS.filter((b) => b.act === 'act-4').map((beat, idx, arr) => (
+            <Beat
+              key={beat.id}
+              beat={beat}
+              act={ACTS[3]}
+              prevBeat={arr[idx - 1]}
+              nextBeat={arr[idx + 1]}
+            />
+          ))}
+        </section>
+
+        {/* Interactive Hotspot Inspection Plate */}
+        <HotspotPlate />
+
+        {/* Specifications & GWD Credit */}
+        <SpecGrid />
       </main>
-    </div>
+    </ScrollProvider>
   );
 }
